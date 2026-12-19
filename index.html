@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MOOKIES · Gestión Integral</title>
+  <meta name="description" content="PWA de gestión integral para MOOKIES: costos en USD/Bs (BCV), recetas, inventario, producción, pedidos y pagos." />
+  <meta name="theme-color" content="#4E200C" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crema: '#F7EFE2',
+            cacao: '#4E200C',
+            'cacao-oscuro': '#361507',
+            'cacao-suave': '#7A3A1E',
+            galleta: '#F2CCA8',
+            cereza: '#C94A38',
+            naranja: '#D47A3A',
+            dorado: '#EAB354',
+            cancha: '#2D6A4F',
+            tiza: '#FDFBF7'
+          },
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Inter', 'sans-serif']
+          },
+          boxShadow: {
+            card: '0 4px 16px -4px rgba(78, 32, 12, 0.08), 0 1px 3px rgba(78, 32, 12, 0.06)',
+            soft: '0 8px 24px -8px rgba(78, 32, 12, 0.14)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #F7EFE2;
+      color: #4E200C;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-display { font-family: 'Fredoka', sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="range"] { accent-color: #C94A38; }
+    .modal-backdrop {
+      background: rgba(54, 21, 7, 0.55);
+      backdrop-filter: blur(3px);
+    }
+    .tab-btn {
+      transition: all 0.16s ease;
+    }
+    .tab-btn.active {
+      background-color: #C94A38;
+      color: #FDFBF7;
+      box-shadow: 0 3px 10px -2px rgba(201, 74, 56, 0.45);
+    }
+    .panel { animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-crema text-cacao antialiased selection:bg-galleta selection:text-cacao">
+
+  <!-- HEADER FIJO -->
+  <header class="sticky top-0 z-30 bg-cacao text-crema border-b-4 border-dorado shadow-soft">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Marca -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 border-dorado overflow-hidden bg-crema shrink-0 shadow">
+            <img src="data:image/jpeg;base64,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" alt="Logo MOOKIES" class="w-full h-full object-cover" />
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-display text-lg sm:text-xl font-bold leading-tight tracking-wide text-crema">MOOKIES</h1>
+              <span class="bg-cancha text-tiza text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full tracking-wide uppercase">Gestión Integral</span>
+            </div>
+            <p class="text-[11px] text-galleta/90 truncate">Galletas Artesanales · Telf. 0424-2472500</p>
+          </div>
+        </div>
+
+        <!-- Controles globales -->
+        <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap w-full sm:w-auto justify-between sm:justify-end">
+          <!-- Tasa BCV -->
+          <label class="flex items-center gap-1.5 bg-cacao-oscuro/80 border border-dorado/70 rounded-xl px-2.5 py-1.5 text-xs">
+            <span class="text-dorado font-semibold whitespace-nowrap">BCV Bs/$</span>
+            <input
+              id="global-bcv-input"
+              type="number"
+              step="0.01"
+              min="1"
+              class="w-20 bg-crema text-cacao font-bold tabular-nums rounded-lg px-2 py-0.5 text-right focus:outline-none focus:ring-2 focus:ring-dorado"
+              aria-label="Tasa BCV en bolívares por dólar"
+            />
+          </label>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-sync-modal"
+              type="button"
+              class="relative inline-flex items-center gap-1.5 bg-cacao-suave hover:bg-naranja text-crema text-xs font-semibold px-3 py-2 rounded-xl border border-galleta/30 transition whitespace-nowrap"
+            >
+              <span>☁️ Sync / Respaldo</span>
+              <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-dorado" title="Estado de sincronización"></span>
+            </button>
+            <button
+              id="btn-new-order-header"
+              type="button"
+              class="inline-flex items-center gap-1 bg-cereza hover:bg-[#B23D2D] text-tiza text-xs font-bold px-3.5 py-2 rounded-xl shadow transition whitespace-nowrap"
+            >
+              <span>+ Nuevo Pedido</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de 10 pestañas -->
+      <nav aria-label="Navegación principal" class="mt-2.5 -mx-1 px-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button data-tab="dashboard" class="tab-btn active shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-galleta hover:bg-cacao-suave whitespace-nowrap">📊 Dashboard</button>
+        <button data-tab="proyeccion" class="tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-galleta hover:bg-cacao-suave whitespace-nowrap">📈 Proyección</button>
+        <button data-tab="menu" class="tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-galleta hover:bg-cacao-suave whitespace-nowrap">🍪 Menú</button>
+        <button data-tab="recetas" class="tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-galleta hover:bg-cacao-suave whitespace-nowrap">📋 Recetas</button>
+        <button data-tab="compras" class="tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-galleta hover:bg-cacao-suave whitespace-nowrap">🛒 Compras</button>
+        <button data-tab="inventario" class="tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-galleta hover:bg-cacao-suave whitespace-nowrap">📦 Inventario</button>
+        <button data-tab="produccion" class="tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-galleta hover:bg-cacao-suave whitespace-nowrap">🔥 Producción</button>
+        <button data-tab="pagos" class="tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-galleta hover:bg-cacao-suave whitespace-nowrap">💳 Pagos</button>
+        <button data-tab="objetivos" class="tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-galleta hover:bg-cacao-suave whitespace-nowrap">🎯 Objetivos</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-5 space-y-5 pb-14">
+
+    <!-- 1. DASHBOARD -->
+    <section id="panel-dashboard" class="panel space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-cacao">Resumen Semanal</h2>
+          <p class="text-sm text-cacao-suave">Semana activa: <span id="dash-week-label" class="font-semibold text-cacao"></span> · Redondeo Bs en múltiplos de 50</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="bg-galleta/70 border border-cacao/15 text-cacao px-3 py-1 rounded-full font-semibold tabular-nums" id="dash-bcv-pill"></span>
+          <button onclick="openWaOrderModal()" class="bg-cancha hover:bg-[#245640] text-tiza font-semibold px-3 py-1.5 rounded-xl transition">📋 Pegar pedido WhatsApp</button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div id="dash-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+      <!-- Gráficas -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-base">Ventas vs. Ganancia Neta</h3>
+            <span class="text-[11px] font-medium text-cacao-suave">USD · Histórica + Actual</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="chart-ventas-ganancia"></canvas>
+          </div>
+        </div>
+        <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-base">Ingresos Pagados</h3>
+            <span class="text-[11px] font-medium text-cacao-suave">Por producto</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="chart-distribucion-prod"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 2. PROYECCIÓN -->
+    <section id="panel-proyeccion" class="panel hidden space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-cacao">Proyección &amp; Historial de Semanas</h2>
+          <p class="text-sm text-cacao-suave">Simula tasa BCV, ajusta metas semanales y cierra cada semana.</p>
+        </div>
+        <button id="btn-close-week" onclick="snapshotCurrentWeek()" class="bg-cereza hover:bg-[#B23D2D] text-tiza text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow transition">📸 Cerrar Semana Actual</button>
+      </div>
+
+      <!-- Simulador -->
+      <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 grid grid-cols-1 lg:grid-cols-2 gap-5 items-center">
+        <div class="space-y-4">
+          <h3 class="font-display font-bold text-base">Simulador BCV &amp; Metas</h3>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>Tasa BCV Simulada (Bs/$)</span>
+              <span id="proj-sim-bcv-val" class="text-cereza tabular-nums"></span>
+            </div>
+            <input id="proj-sim-bcv" type="range" min="30" max="200" step="0.5" class="w-full" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-cacao-suave mb-1">Meta Venta Semanal ($)</label>
+              <input id="proj-meta-venta" type="number" min="0" step="5" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-1.5 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-dorado" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-cacao-suave mb-1">Meta Ganancia (%)</label>
+              <input id="proj-meta-margen" type="number" min="1" max="90" step="1" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-1.5 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-dorado" />
+            </div>
+          </div>
+        </div>
+        <div id="proj-summary-cards" class="grid grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Desglose 12 semanas -->
+      <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-display font-bold text-base">Desglose Trimestral (12 Semanas)</h3>
+          <span class="text-xs text-cacao-suave">Crecimiento proyectado del 5% mensual según meta semanal</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="text-[11px] uppercase tracking-wider text-cacao-suave border-b border-cacao/15">
+                <th class="py-2 pr-3">Mes</th>
+                <th class="py-2 px-3 text-right">Sem.</th>
+                <th class="py-2 px-3 text-right">Venta ($)</th>
+                <th class="py-2 px-3 text-right">Venta (Bs*)</th>
+                <th class="py-2 px-3 text-right">Ganancia Neta ($)</th>
+                <th class="py-2 pl-3 text-right">Ganancia Neta (Bs*)</th>
+              </tr>
+            </thead>
+            <tbody id="proj-quarter-body" class="divide-y divide-cacao/10 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Historial de Semanas Cerradas -->
+      <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 space-y-3">
+        <h3 class="font-display font-bold text-base">Historial de Semanas Cerradas</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="text-[11px] uppercase tracking-wider text-cacao-suave border-b border-cacao/15">
+                <th class="py-2 pr-3">Semana</th>
+                <th class="py-2 px-3">Fecha Cierre</th>
+                <th class="py-2 px-3 text-right">Pedidos</th>
+                <th class="py-2 px-3 text-right">Tasa BCV</th>
+                <th class="py-2 px-3 text-right">Ventas ($)</th>
+                <th class="py-2 px-3 text-right">Cobrado ($)</th>
+                <th class="py-2 pl-3 text-right">Ganancia Neta ($)</th>
+              </tr>
+            </thead>
+            <tbody id="proj-history-body" class="divide-y divide-cacao/10 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MENÚ -->
+    <section id="panel-menu" class="panel hidden space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-cacao">Menú &amp; Generador WhatsApp</h2>
+          <p class="text-sm text-cacao-suave">Costos sincronizados automáticamente desde tus recetas activas.</p>
+        </div>
+        <button onclick="openProductModal()" class="bg-cereza hover:bg-[#B23D2D] text-tiza text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">+ Agregar Producto</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3" id="menu-cards"></div>
+        <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 space-y-3 h-fit lg:sticky lg:top-32">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-base">Texto para WhatsApp</h3>
+            <span class="text-[11px] bg-cancha/15 text-cancha font-semibold px-2 py-0.5 rounded-full">Listo para enviar</span>
+          </div>
+          <textarea id="menu-wa-preview" rows="13" readonly class="w-full bg-crema border border-cacao/15 rounded-xl p-3 text-xs leading-relaxed text-cacao font-mono focus:outline-none"></textarea>
+          <button onclick="copyMenuWhatsApp()" class="w-full bg-cancha hover:bg-[#245640] text-tiza font-bold text-sm py-2.5 rounded-xl shadow transition">📋 Copiar Menú para WhatsApp</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RECETAS -->
+    <section id="panel-recetas" class="panel hidden space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-cacao">Recetas &amp; Bitácora de Pruebas</h2>
+          <p class="text-sm text-cacao-suave">Escala ingredientes, verifica stock en Inventario y descuenta al hornear.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openRecipeModal()" class="bg-cereza hover:bg-[#B23D2D] text-tiza text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">+ Nueva Receta</button>
+          <button onclick="openLabNoteModal()" class="bg-cacao-suave hover:bg-naranja text-tiza text-xs font-bold px-3.5 py-2 rounded-xl transition">+ Nota de Prueba</button>
+        </div>
+      </div>
+
+      <div id="recipes-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
+      <!-- Bitácora de pruebas -->
+      <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display font-bold text-base">Bitácora de Pruebas de Horneado</h3>
+          <span id="lab-count-badge" class="text-xs text-cacao-suave font-semibold"></span>
+        </div>
+        <div id="lab-notes-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- 5. COMPRAS -->
+    <section id="panel-compras" class="panel hidden space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-cacao">Lista de Compras Semanal</h2>
+          <p class="text-sm text-cacao-suave">Planifica tus tandas y marca insumos comprados para sumarlos al Inventario.</p>
+        </div>
+        <button onclick="resetWeeklyPurchases()" class="bg-galleta hover:bg-dorado/70 text-cacao text-xs font-bold px-3 py-2 rounded-xl transition">↺ Reiniciar checks de semana</button>
+      </div>
+
+      <!-- Barra planificación semanal -->
+      <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-display font-bold text-base">Planificación de Recetas de la Semana</h3>
+          <div id="compras-total-est" class="text-xs sm:text-sm font-bold text-cereza tabular-nums"></div>
+        </div>
+        <div id="compras-plan-bars" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-base">🛒 Pendientes por Comprar</h3>
+            <span id="compras-pending-count" class="text-xs font-bold bg-cereza/15 text-cereza px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <div id="compras-pending-list" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-base">✅ Ya Comprados Esta Semana</h3>
+            <span id="compras-done-count" class="text-xs font-bold bg-cancha/15 text-cancha px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <div id="compras-done-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. INVENTARIO -->
+    <section id="panel-inventario" class="panel hidden space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-cacao">Inventario &amp; Conversión de Unidades</h2>
+          <p class="text-sm text-cacao-suave">Normalización automática (g/kg, ml/l, unidades) y cálculo de tandas posibles.</p>
+        </div>
+        <button onclick="openInventoryModal()" class="bg-cereza hover:bg-[#B23D2D] text-tiza text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">+ Agregar Insumo</button>
+      </div>
+
+      <!-- ¿Qué puedo hacer con mi inventario? -->
+      <div class="bg-gradient-to-br from-cacao to-cacao-suave text-crema rounded-2xl p-4 shadow-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="font-display font-bold text-base">¿Qué puedo hacer con mi inventario?</h3>
+          <span class="text-xs text-galleta">Máximo de tandas completas según stock actual</span>
+        </div>
+        <div id="inv-possible-batches" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display font-bold text-base">Stock Actual de Insumos</h3>
+            <input id="inv-search" type="search" placeholder="Buscar insumo..." class="bg-crema border border-cacao/20 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-dorado w-48" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="text-[11px] uppercase tracking-wider text-cacao-suave border-b border-cacao/15">
+                  <th class="py-2 pr-3">Insumo</th>
+                  <th class="py-2 px-2 text-right">Stock</th>
+                  <th class="py-2 px-2 text-right">Equivalencia</th>
+                  <th class="py-2 px-2 text-right">Costo Unit.</th>
+                  <th class="py-2 px-2 text-center">Estado</th>
+                  <th class="py-2 pl-2 text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="inv-table-body" class="divide-y divide-cacao/10 tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Historial de movimientos -->
+        <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 space-y-3">
+          <h3 class="font-display font-bold text-base">Movimientos Recientes</h3>
+          <div id="inv-movements-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. PRODUCCIÓN -->
+    <section id="panel-produccion" class="panel hidden space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-cacao">Planificador de Producción &amp; Horno</h2>
+          <p class="text-sm text-cacao-suave">Calculado automáticamente a partir de los pedidos activos de la semana.</p>
+        </div>
+        <button onclick="logBakingSession()" class="bg-cereza hover:bg-[#B23D2D] text-tiza text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">🔥 Registrar Horneado</button>
+      </div>
+
+      <div id="prod-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 space-y-3">
+          <h3 class="font-display font-bold text-base">Calculadora de Bandejas</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-cacao-suave mb-1">Galletas por bandeja</label>
+              <input id="prod-tray-cap" type="number" min="1" max="40" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-1.5 text-sm font-bold tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-cacao-suave mb-1">Galletas por paquete</label>
+              <input id="prod-pack-size" type="number" min="1" max="24" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-1.5 text-sm font-bold tabular-nums" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-cacao-suave mb-1">Unidades extra a probar / hornear</label>
+            <input id="prod-extra-qty" type="number" min="0" max="500" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-1.5 text-sm font-bold tabular-nums" />
+          </div>
+          <div id="prod-calc-result" class="bg-crema rounded-xl p-3 text-xs space-y-1.5 border border-cacao/10"></div>
+        </div>
+
+        <div class="lg:col-span-2 bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 space-y-3">
+          <h3 class="font-display font-bold text-base">Detalle por Sabor (Pedidos Activos)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="text-[11px] uppercase tracking-wider text-cacao-suave border-b border-cacao/15">
+                  <th class="py-2 pr-3">Sabor / Producto</th>
+                  <th class="py-2 px-2 text-right">Unidades</th>
+                  <th class="py-2 px-2 text-right">Bandejas</th>
+                  <th class="py-2 px-2 text-right">Paquetes</th>
+                  <th class="py-2 pl-2 text-right">Sueltas</th>
+                </tr>
+              </thead>
+              <tbody id="prod-breakdown-body" class="divide-y divide-cacao/10 tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 space-y-3">
+        <h3 class="font-display font-bold text-base">Registro de Horneado de la Semana</h3>
+        <div id="prod-logs-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- 8. PAGOS -->
+    <section id="panel-pagos" class="panel hidden space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-cacao">Pedidos &amp; Control de Pagos</h2>
+          <p class="text-sm text-cacao-suave">Gestiona abonos, cobros en USD/Bs y carga pedidos desde WhatsApp.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openWaOrderModal()" class="bg-cancha hover:bg-[#245640] text-tiza text-xs font-bold px-3 py-2 rounded-xl transition">📋 Importar WhatsApp</button>
+          <button onclick="openOrderModal()" class="bg-cereza hover:bg-[#B23D2D] text-tiza text-xs font-bold px-3 py-2 rounded-xl shadow transition">+ Nuevo Pedido</button>
+          <button onclick="startNewWeek()" class="bg-galleta hover:bg-dorado/70 text-cacao text-xs font-bold px-3 py-2 rounded-xl transition">🗓️ Nueva Semana</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex bg-galleta/60 p-1 rounded-xl border border-cacao/10">
+          <button id="subtab-pending" onclick="setPaymentsSubtab('pending')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cacao text-crema transition">⏳ Por Cobrar</button>
+          <button id="subtab-paid" onclick="setPaymentsSubtab('paid')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-cacao hover:bg-galleta transition">✅ Clientes Pagados</button>
+        </div>
+        <input id="pagos-search" type="search" placeholder="Buscar por cliente o producto..." class="bg-tiza border border-cacao/20 rounded-xl px-3.5 py-2 text-xs w-full sm:w-72 focus:outline-none focus:ring-2 focus:ring-dorado" />
+      </div>
+
+      <div id="pagos-orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- 10. OBJETIVOS -->
+    <section id="panel-objetivos" class="panel hidden space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-cacao">Objetivos &amp; Metas de MOOKIES</h2>
+          <p class="text-sm text-cacao-suave">Seguimiento de prioridades comerciales, producción y crecimiento.</p>
+        </div>
+        <button onclick="openObjectiveModal()" class="bg-cereza hover:bg-[#B23D2D] text-tiza text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">+ Nuevo Objetivo</button>
+      </div>
+
+      <div id="objetivos-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+  </main>
+
+  <!-- MODAL REUTILIZABLE -->
+  <div id="modal-backdrop" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div id="modal-dialog" class="bg-tiza rounded-2xl shadow-soft border border-cacao/20 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 bg-cacao text-crema border-b-2 border-dorado">
+        <h3 id="modal-title" class="font-display font-bold text-base"></h3>
+        <button id="modal-close" type="button" class="w-8 h-8 rounded-full hover:bg-cacao-suave flex items-center justify-center text-crema text-lg leading-none" aria-label="Cerrar modal">×</button>
+      </div>
+      <div id="modal-body" class="p-4 overflow-y-auto space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTES, STORAGE Y HELPERS
+    // =========================================================================
+    const STORAGE_KEY = 'mookies_app_state_v2';
+    const GAS_URL_KEY = 'mookies_gas_url_v1';
+
+    let currentTab = 'dashboard';
+    let paymentsSubtab = 'pending';
+    let recipeMultipliers = {};
+    let chartInstances = {};
+
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function roundBs(bs) {
+      if (!isFinite(bs) || bs <= 0) return 0;
+      return Math.ceil(bs / 50) * 50;
+    }
+
+    function usdToBs(usd, rate = state.bcvRate) {
+      return roundBs((Number(usd) || 0) * (Number(rate) || 0));
+    }
+
+    function fmtUsd(val) {
+      const n = Number(val) || 0;
+      return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtBs(val) {
+      const n = Number(val) || 0;
+      return 'Bs ' + n.toLocaleString('es-VE', { maximumFractionDigits: 0 });
+    }
+
+    function normalizeName(name) {
+      return String(name || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+    }
+
+    function toBaseUnit(qty, unit) {
+      const q = Number(qty) || 0;
+      const u = normalizeName(unit);
+      if (u === 'kg') return { qty: q * 1000, unit: 'g' };
+      if (u === 'l' || u === 'lt') return { qty: q * 1000, unit: 'ml' };
+      if (u === 'g' || u === 'gr') return { qty: q, unit: 'g' };
+      if (u === 'ml') return { qty: q, unit: 'ml' };
+      return { qty: q, unit: 'und' };
+    }
+
+    function formatAltUnit(qty, unit) {
+      const base = toBaseUnit(qty, unit);
+      if (base.unit === 'g') return `${(base.qty / 1000).toFixed(2)} kg`;
+      if (base.unit === 'ml') return `${(base.qty / 1000).toFixed(2)} L`;
+      return `${Math.round(base.qty)} und`;
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    // =========================================================================
+    // ESTADO INICIAL (Datos reales de arranque para MOOKIES)
+    // =========================================================================
+    function createDefaultState() {
+      return {
+        bcvRate: 62.50,
+        weekLabel: 'Semana 51 · Dic 2026',
+        metaWeeklySalesUsd: 180,
+        metaMarginPct: 48,
+        productionConfig: { trayCap: 12, packSize: 4, extraQty: 0 },
+        lastSyncAt: null,
+
+        partners: [
+          { id: 'p_dir', name: 'Dirección / Producción', role: 'Socio Principal', pct: 45, paidTotalUsd: 68.40, pendingOffsetUsd: 0 },
+          { id: 'p_mkt', name: 'Ventas & Marketing', role: 'Socio', pct: 25, paidTotalUsd: 38.00, pendingOffsetUsd: 0 },
+          { id: 'p_fondo', name: 'Fondo Reinversión', role: 'Fondo del Negocio', pct: 20, paidTotalUsd: 30.40, pendingOffsetUsd: 0 },
+          { id: 'p_rep', name: 'Repartidor Express', role: 'Delivery', pct: 10, paidTotalUsd: 15.20, pendingOffsetUsd: 0 }
+        ],
+        partnerPayouts: [
+          { id: 'pay_1', partnerId: 'p_dir', partnerName: 'Dirección / Producción', amountUsd: 32.00, rate: 61.00, date: '2026-12-12', note: 'Cierre Semana 50' },
+          { id: 'pay_2', partnerId: 'p_rep', partnerName: 'Repartidor Express', amountUsd: 15.20, rate: 61.00, date: '2026-12-12', note: 'Entregas Guarenas' }
+        ],
+
+        inventory: [],
+        inventoryMovements: [],
+
+        recipes: [
+          { id: 'rec_choco', name: 'Chispas Clásica', yieldQty: 12, plannedBatches: 0, ingredients: [] },
+          { id: 'rec_doble', name: 'Doble Chocolate', yieldQty: 12, plannedBatches: 0, ingredients: [] },
+          { id: 'rec_oreo', name: 'Cookies & Cream', yieldQty: 10, plannedBatches: 0, ingredients: [] },
+          { id: 'rec_nutella', name: 'Rellena Avellana', yieldQty: 10, plannedBatches: 0, ingredients: [] }
+        ],
+
+        labNotes: [
+          { id: 'lab_1', date: '2026-12-16', recipe: 'Chispas Clásica', temp: '180 °C · 11 min', note: 'Reposar masa 2 horas en nevera dejó bordes crujientes y centro suave.' },
+          { id: 'lab_2', date: '2026-12-17', recipe: 'Rellena Avellana', temp: '175 °C · 12 min', note: 'Congelar cucharadas de crema de avellana 30 min antes evita que se salga al hornear.' }
+        ],
+
+        products: [
+          { id: 'prod_choco', name: 'Mookie Chispas Clásica', category: 'Individuales', recipeId: 'rec_choco', unitsUsed: 1, priceUsd: 1.50, description: 'Bordes dorados y centro melcochudo con chispas.' },
+          { id: 'prod_doble', name: 'Mookie Doble Chocolate', category: 'Individuales', recipeId: 'rec_doble', unitsUsed: 1, priceUsd: 1.75, description: 'Masa de cacao intenso con doble porción de chispas.' },
+          { id: 'prod_oreo', name: 'Mookie Cookies & Cream', category: 'Individuales', recipeId: 'rec_oreo', unitsUsed: 1, priceUsd: 2.00, description: 'Trozos de galleta Oreo horneados en masa de vainilla.' },
+          { id: 'prod_nutella', name: 'Mookie Rellena Avellana', category: 'Especiales', recipeId: 'rec_nutella', unitsUsed: 1, priceUsd: 2.50, description: 'Corazón cremoso de avellana con chispas semiamargas.' },
+          { id: 'prod_caja4', name: 'Caja Mookies x4 Mixta', category: 'Combos', recipeId: 'rec_choco', unitsUsed: 4, priceUsd: 6.50, description: '4 galletas artesanales surtidas para compartir.' },
+          { id: 'prod_caja6', name: 'Caja Mookies x6 Fiesta', category: 'Combos', recipeId: 'rec_nutella', unitsUsed: 6, priceUsd: 10.50, description: '6 galletas premium ideales para regalo o reuniones.' }
+        ],
+
+        orders: [],
+
+        weeklyHistory: [],
+
+        purchasedChecks: {},
+        bakingLogs: [],
+
+        objectives: [
+          { id: 'obj_1', title: 'Lanzar Combo Navideño de 12 Mookies', area: 'Ventas', priority: 'Alta', targetDate: '2026-12-22', done: false },
+          { id: 'obj_2', title: 'Comprar empaques kraft con sticker de MOOKIES', area: 'Empaque', priority: 'Alta', targetDate: '2026-12-21', done: false },
+          { id: 'obj_3', title: 'Publicar Reel del relleno de avellana en Instagram', area: 'Marketing', priority: 'Media', targetDate: '2026-12-20', done: true }
+        ]
+      };
+    }
+
+    function loadState() {
+      const raw = safeGetStorage(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      try {
+        const parsed = JSON.parse(raw);
+        return { ...createDefaultState(), ...parsed };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+      updateSyncDot();
+    }
+
+    function updateSyncDot() {
+      const dot = document.getElementById('sync-status-dot');
+      if (!dot) return;
+      const gasUrl = safeGetStorage(GAS_URL_KEY);
+      if (gasUrl && state.lastSyncAt) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        dot.title = `Sincronizado: ${state.lastSyncAt}`;
+      } else if (gasUrl) {
+        dot.className = 'w-2 h-2 rounded-full bg-dorado';
+        dot.title = 'URL configurada, pendiente sincronizar';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-galleta/70';
+        dot.title = 'Solo almacenamiento local';
+      }
+    }
+
+
+
+    // =========================================================================
+    // CÁLCULOS DE COSTOS Y FINANZAS
+    // =========================================================================
+    function getInvById(id) {
+      return state.inventory.find(i => i.id === id);
+    }
+
+    function getRecipeCost(recipe) {
+      if (!recipe) return 0;
+      return recipe.ingredients.reduce((sum, ing) => {
+        const inv = getInvById(ing.invId);
+        if (!inv) return sum;
+        const need = toBaseUnit(ing.qty, ing.unit);
+        const invBase = toBaseUnit(1, inv.unit);
+        const ratio = need.unit === invBase.unit ? need.qty / invBase.qty : need.qty;
+        return sum + ratio * (Number(inv.costPerUnit) || 0);
+      }, 0);
+    }
+
+    function getRecipeUnitCost(recipe) {
+      const y = Number(recipe?.yieldQty) || 1;
+      return getRecipeCost(recipe) / y;
+    }
+
+    function getProductUnitCost(prod) {
+      if (!prod) return 0;
+      const rec = state.recipes.find(r => r.id === prod.recipeId);
+      if (!rec) return (Number(prod.priceUsd) || 0) * 0.45;
+      return getRecipeUnitCost(rec) * (Number(prod.unitsUsed) || 1);
+    }
+
+    function getOrderMetrics() {
+      let totalSales = 0, collected = 0, pending = 0, totalCostCollected = 0;
+      const prodRev = {};
+
+      state.orders.forEach(o => {
+        const orderTotal = (Number(o.qty) || 0) * (Number(o.unitPriceUsd) || 0);
+        const paid = Math.min(orderTotal, Math.max(0, Number(o.paidUsd) || 0));
+        totalSales += orderTotal;
+        collected += paid;
+        pending += Math.max(0, orderTotal - paid);
+
+        const prod = state.products.find(p => p.id === o.productId);
+        const unitCost = prod ? getProductUnitCost(prod) : (Number(o.unitPriceUsd) || 0) * 0.45;
+        const ratioPaid = orderTotal > 0 ? paid / orderTotal : 0;
+        totalCostCollected += unitCost * (Number(o.qty) || 0) * ratioPaid;
+
+        if (paid > 0) {
+          const label = o.productName || (prod ? prod.name : 'Otros');
+          prodRev[label] = (prodRev[label] || 0) + paid;
+        }
+      });
+
+      const netProfitCollected = Math.max(0, collected - totalCostCollected);
+      return { totalSales, collected, pending, totalCostCollected, netProfitCollected, prodRev };
+    }
+
+    function getMaxBatchesForRecipe(recipe) {
+      if (!recipe || !recipe.ingredients.length) return 0;
+      let maxB = Infinity;
+      recipe.ingredients.forEach(ing => {
+        const inv = getInvById(ing.invId);
+        if (!inv) { maxB = 0; return; }
+        const stockBase = toBaseUnit(inv.qty, inv.unit);
+        const needBase = toBaseUnit(ing.qty, ing.unit);
+        if (needBase.qty <= 0) return;
+        const possible = Math.floor(stockBase.qty / needBase.qty);
+        if (possible < maxB) maxB = possible;
+      });
+      return maxB === Infinity ? 0 : Math.max(0, maxB);
+    }
+
+    // =========================================================================
+    // TOAST & MODAL REUTILIZABLE
+    // =========================================================================
+    function showToast(msg, type = 'success') {
+      const wrap = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-cancha text-tiza border-cancha',
+        info: 'bg-cacao text-crema border-dorado',
+        warn: 'bg-cereza text-tiza border-cereza'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto border-l-4 rounded-xl px-4 py-2.5 shadow-soft text-xs font-semibold flex items-center gap-2 transition-all duration-200 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      const bd = document.getElementById('modal-backdrop');
+      bd.classList.remove('hidden');
+      bd.classList.add('flex');
+    }
+
+    function closeModal() {
+      const bd = document.getElementById('modal-backdrop');
+      bd.classList.add('hidden');
+      bd.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`panel-${tab}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      switch (currentTab) {
+        case 'dashboard': renderDashboard(); break;
+        case 'proyeccion': renderProyeccion(); break;
+        case 'menu': renderMenu(); break;
+        case 'recetas': renderRecetas(); break;
+        case 'compras': renderCompras(); break;
+        case 'inventario': renderInventario(); break;
+        case 'produccion': renderProduccion(); break;
+        case 'pagos': renderPagos(); break;
+        case 'objetivos': renderObjetivos(); break;
+      }
+    }
+
+    function renderAll() {
+      document.getElementById('global-bcv-input').value = Number(state.bcvRate).toFixed(2);
+      updateSyncDot();
+      renderCurrentTab();
+    }
+
+    // =========================================================================
+    // 1. RENDER DASHBOARD
+    // =========================================================================
+    function renderDashboard() {
+      document.getElementById('dash-week-label').textContent = state.weekLabel;
+      document.getElementById('dash-bcv-pill').textContent = `BCV: ${Number(state.bcvRate).toFixed(2)} Bs/$`;
+
+      const m = getOrderMetrics();
+      const kpis = [
+        { label: 'Ventas Totales', usd: m.totalSales, bs: usdToBs(m.totalSales), accent: 'border-dorado', sub: `${state.orders.length} pedidos` },
+        { label: 'Cobrado', usd: m.collected, bs: usdToBs(m.collected), accent: 'border-cancha', sub: `${m.totalSales > 0 ? Math.round((m.collected / m.totalSales) * 100) : 0}% recaudado` },
+        { label: 'Por Cobrar', usd: m.pending, bs: usdToBs(m.pending), accent: 'border-cereza', sub: `${state.orders.filter(o => (o.qty * o.unitPriceUsd) > o.paidUsd + 0.01).length} clientes pend.` },
+        { label: 'Ganancia Neta Cobrada', usd: m.netProfitCollected, bs: usdToBs(m.netProfitCollected), accent: 'border-naranja', sub: `Costo cubierto: ${fmtUsd(m.totalCostCollected)}` }
+      ];
+
+      document.getElementById('dash-kpis').innerHTML = kpis.map(k => `
+        <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 border-t-4 ${k.accent}">
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-cacao-suave">${k.label}</p>
+          <p class="font-display text-2xl font-bold text-cacao mt-1 tabular-nums">${fmtUsd(k.usd)}</p>
+          <p class="text-xs font-semibold text-cancha tabular-nums">${fmtBs(k.bs)}</p>
+          <p class="text-[11px] text-cacao-suave mt-1">${k.sub}</p>
+        </div>
+      `).join('');
+
+
+      renderDashboardCharts(m);
+    }
+
+    function renderDashboardCharts(m) {
+      // 1. Ventas vs Ganancia Neta
+      const ctx1 = document.getElementById('chart-ventas-ganancia');
+      if (ctx1) {
+        if (chartInstances.c1) chartInstances.c1.destroy();
+        const labels = [...state.weeklyHistory.map(h => h.week), 'Actual'];
+        const sales = [...state.weeklyHistory.map(h => h.salesUsd), Number(m.totalSales.toFixed(2))];
+        const profits = [...state.weeklyHistory.map(h => h.netProfitUsd), Number(m.netProfitCollected.toFixed(2))];
+        chartInstances.c1 = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Ventas ($)', data: sales, backgroundColor: '#EAB354', borderRadius: 8 },
+              { label: 'Ganancia Neta ($)', data: profits, backgroundColor: '#2D6A4F', borderRadius: 8 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', labels: { color: '#4E200C', font: { family: 'Inter', size: 11 } } } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: 'rgba(78,32,12,0.08)' }, ticks: { color: '#4E200C' } },
+              x: { grid: { display: false }, ticks: { color: '#4E200C' } }
+            }
+          }
+        });
+      }
+
+      // 2. Distribución ingresos pagados por producto
+      const ctx2 = document.getElementById('chart-distribucion-prod');
+      if (ctx2) {
+        if (chartInstances.c2) chartInstances.c2.destroy();
+        const entries = Object.entries(m.prodRev);
+        const labels = entries.length ? entries.map(e => e[0]) : ['Sin cobros aún'];
+        const values = entries.length ? entries.map(e => Number(e[1].toFixed(2))) : [1];
+        chartInstances.c2 = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels,
+            datasets: [{
+              data: values,
+              backgroundColor: ['#4E200C', '#C94A38', '#EAB354', '#2D6A4F', '#D47A3A', '#F2CCA8'],
+              borderWidth: 2,
+              borderColor: '#FDFBF7'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: { legend: { position: 'bottom', labels: { color: '#4E200C', boxWidth: 10, font: { size: 10 } } } }
+          }
+        });
+      }
+
+    }
+
+    // =========================================================================
+    // 2. RENDER PROYECCIÓN
+    // =========================================================================
+    function renderProyeccion() {
+      const simInput = document.getElementById('proj-sim-bcv');
+      if (!simInput.dataset.bound) {
+        simInput.value = state.bcvRate;
+        simInput.dataset.bound = '1';
+      }
+      const simRate = Number(simInput.value) || state.bcvRate;
+      document.getElementById('proj-sim-bcv-val').textContent = `${simRate.toFixed(2)} Bs/$`;
+
+      const metaVenta = document.getElementById('proj-meta-venta');
+      const metaMargen = document.getElementById('proj-meta-margen');
+      metaVenta.value = state.metaWeeklySalesUsd;
+      metaMargen.value = state.metaMarginPct;
+
+      const weeklyProfit = state.metaWeeklySalesUsd * (state.metaMarginPct / 100);
+      const monthlySales = state.metaWeeklySalesUsd * 4;
+      const monthlyProfit = weeklyProfit * 4;
+
+      document.getElementById('proj-summary-cards').innerHTML = `
+        <div class="bg-crema rounded-xl p-2.5 border border-cacao/10">
+          <p class="text-[10px] font-semibold text-cacao-suave uppercase">Venta Mensual</p>
+          <p class="font-display font-bold text-lg tabular-nums">${fmtUsd(monthlySales)}</p>
+          <p class="text-[11px] font-semibold text-cancha tabular-nums">${fmtBs(roundBs(monthlySales * simRate))}</p>
+        </div>
+        <div class="bg-crema rounded-xl p-2.5 border border-cacao/10">
+          <p class="text-[10px] font-semibold text-cacao-suave uppercase">Ganancia Mensual</p>
+          <p class="font-display font-bold text-lg tabular-nums text-cancha">${fmtUsd(monthlyProfit)}</p>
+          <p class="text-[11px] font-semibold text-cacao-suave tabular-nums">${fmtBs(roundBs(monthlyProfit * simRate))}</p>
+        </div>
+      `;
+
+
+      // Desglose 12 semanas (3 meses)
+      const qRows = [1, 2, 3].map((mIdx) => {
+        const factor = Math.pow(1.05, mIdx - 1);
+        const s = monthlySales * factor;
+        const p = monthlyProfit * factor;
+        return `
+          <tr>
+            <td class="py-2 pr-3 font-semibold">Mes ${mIdx}</td>
+            <td class="py-2 px-3 text-right">4 sem.</td>
+            <td class="py-2 px-3 text-right font-semibold">${fmtUsd(s)}</td>
+            <td class="py-2 px-3 text-right">${fmtBs(roundBs(s * simRate))}</td>
+            <td class="py-2 px-3 text-right font-semibold text-cancha">${fmtUsd(p)}</td>
+            <td class="py-2 pl-3 text-right text-cancha">${fmtBs(roundBs(p * simRate))}</td>
+          </tr>
+        `;
+      }).join('');
+      const totS = monthlySales * (1 + 1.05 + 1.1025);
+      const totP = monthlyProfit * (1 + 1.05 + 1.1025);
+      document.getElementById('proj-quarter-body').innerHTML = qRows + `
+        <tr class="bg-galleta/35 font-bold">
+          <td class="py-2.5 pr-3">Total Trimestre</td>
+          <td class="py-2.5 px-3 text-right">12 sem.</td>
+          <td class="py-2.5 px-3 text-right">${fmtUsd(totS)}</td>
+          <td class="py-2.5 px-3 text-right">${fmtBs(roundBs(totS * simRate))}</td>
+          <td class="py-2.5 px-3 text-right text-cancha">${fmtUsd(totP)}</td>
+          <td class="py-2.5 pl-3 text-right text-cancha">${fmtBs(roundBs(totP * simRate))}</td>
+        </tr>
+      `;
+
+      // Historial de semanas cerradas
+      document.getElementById('proj-history-body').innerHTML = state.weeklyHistory.length
+        ? state.weeklyHistory.slice().reverse().map(h => `
+          <tr>
+            <td class="py-2 pr-3 font-semibold">${escapeHtml(h.week)}</td>
+            <td class="py-2 px-3 text-cacao-suave">${escapeHtml(h.closedAt)}</td>
+            <td class="py-2 px-3 text-right">${h.orders}</td>
+            <td class="py-2 px-3 text-right">${Number(h.rate).toFixed(2)}</td>
+            <td class="py-2 px-3 text-right font-semibold">${fmtUsd(h.salesUsd)}</td>
+            <td class="py-2 px-3 text-right">${fmtUsd(h.collectedUsd)}</td>
+            <td class="py-2 pl-3 text-right font-bold text-cancha">${fmtUsd(h.netProfitUsd)}</td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="7" class="py-6 text-center text-cacao-suave">Aún no hay semanas cerradas.</td></tr>`;
+    }
+
+
+    function snapshotCurrentWeek() {
+      const m = getOrderMetrics();
+      state.weeklyHistory.push({
+        week: state.weekLabel.split('·')[0].trim(),
+        closedAt: todayISO(),
+        orders: state.orders.length,
+        rate: Number(state.bcvRate),
+        salesUsd: Number(m.totalSales.toFixed(2)),
+        collectedUsd: Number(m.collected.toFixed(2)),
+        netProfitUsd: Number(m.netProfitCollected.toFixed(2))
+      });
+      saveState();
+      renderProyeccion();
+      showToast('Semana cerrada y guardada en el historial');
+    }
+
+    // =========================================================================
+    // 3. RENDER MENÚ
+    // =========================================================================
+    function renderMenu() {
+      document.getElementById('menu-cards').innerHTML = state.products.map(p => {
+        const cost = getProductUnitCost(p);
+        const profit = p.priceUsd - cost;
+        const margin = p.priceUsd > 0 ? Math.round((profit / p.priceUsd) * 100) : 0;
+        const bs = usdToBs(p.priceUsd);
+        return `
+          <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-galleta/70 text-cacao">${escapeHtml(p.category)}</span>
+                  <h4 class="font-display font-bold text-base mt-1.5">${escapeHtml(p.name)}</h4>
+                </div>
+                <div class="text-right tabular-nums">
+                  <p class="font-display font-bold text-lg text-cereza">${fmtUsd(p.priceUsd)}</p>
+                  <p class="text-[11px] font-bold text-cancha">${fmtBs(bs)}</p>
+                </div>
+              </div>
+              <p class="text-xs text-cacao-suave mt-1.5">${escapeHtml(p.description || '')}</p>
+            </div>
+            <div class="pt-2.5 border-t border-cacao/10 flex items-center justify-between text-[11px] tabular-nums">
+              <span class="text-cacao-suave">Costo receta: <strong class="text-cacao">${fmtUsd(cost)}</strong> · Margen: <strong class="text-cancha">${margin}%</strong></span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openProductModal('${p.id}')" class="px-2 py-1 rounded-lg bg-crema hover:bg-galleta font-semibold transition">Editar</button>
+                <button onclick="deleteProduct('${p.id}')" class="px-2 py-1 rounded-lg bg-cereza/10 hover:bg-cereza/20 text-cereza font-semibold transition">×</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('menu-wa-preview').value = buildWhatsAppMenuText();
+    }
+
+    function buildWhatsAppMenuText() {
+      const grouped = {};
+      state.products.forEach(p => {
+        const cat = p.category || 'Galletas';
+        if (!grouped[cat]) grouped[cat] = [];
+        grouped[cat].push(p);
+      });
+      let text = `🍪 *MENÚ MOOKIES · GALLETAS ARTESANALES* 🍪\n`;
+      text += `_Pedidos al WhatsApp: 0424-2472500_\n`;
+      text += `Tasa BCV del día: ${Number(state.bcvRate).toFixed(2)} Bs/$\n\n`;
+      Object.entries(grouped).forEach(([cat, items]) => {
+        text += `✨ *${cat.toUpperCase()}*\n`;
+        items.forEach(p => {
+          text += `• *${p.name}* — ${fmtUsd(p.priceUsd)} (${fmtBs(usdToBs(p.priceUsd))})\n`;
+        });
+        text += `\n`;
+      });
+      text += `📦 Encargos y entregas en la semana.\n¡Escríbenos y aparta tus Mookies favoritas!`;
+      return text;
+    }
+
+    function copyMenuWhatsApp() {
+      const txt = buildWhatsAppMenuText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt)
+          .then(() => showToast('Menú copiado para WhatsApp'))
+          .catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Menú copiado para WhatsApp');
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente', 'warn');
+      }
+      ta.remove();
+    }
+
+    function openProductModal(prodId = null) {
+      const p = prodId ? state.products.find(x => x.id === prodId) : null;
+      const recOpts = state.recipes.map(r =>
+        `<option value="${r.id}" ${p && p.recipeId === r.id ? 'selected' : ''}>${escapeHtml(r.name)} (${fmtUsd(getRecipeUnitCost(r))}/und)</option>`
+      ).join('');
+      openModal(p ? 'Editar Producto' : 'Nuevo Producto', `
+        <form onsubmit="saveProduct(event, '${p ? p.id : ''}')" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Nombre del producto</label>
+            <input name="name" required value="${p ? escapeHtml(p.name) : ''}" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Categoría</label>
+              <input name="category" required value="${p ? escapeHtml(p.category) : 'Individuales'}" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Precio Venta ($)</label>
+              <input name="priceUsd" type="number" step="0.05" min="0.1" required value="${p ? p.priceUsd : 2.00}" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm tabular-nums" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Receta base</label>
+              <select name="recipeId" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm">${recOpts}</select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Unidades que consume</label>
+              <input name="unitsUsed" type="number" min="1" step="1" required value="${p ? p.unitsUsed : 1}" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm tabular-nums" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Descripción corta</label>
+            <input name="description" value="${p ? escapeHtml(p.description || '') : ''}" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <button type="submit" class="w-full bg-cereza hover:bg-[#B23D2D] text-tiza font-bold py-2.5 rounded-xl">Guardar Producto</button>
+        </form>
+      `);
+    }
+
+    function saveProduct(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = {
+        id: id || uid('prod'),
+        name: fd.get('name').trim(),
+        category: fd.get('category').trim(),
+        priceUsd: Number(fd.get('priceUsd')) || 0,
+        recipeId: fd.get('recipeId'),
+        unitsUsed: Number(fd.get('unitsUsed')) || 1,
+        description: fd.get('description').trim()
+      };
+      if (id) {
+        const idx = state.products.findIndex(x => x.id === id);
+        if (idx >= 0) state.products[idx] = data;
+      } else {
+        state.products.push(data);
+      }
+      saveState();
+      closeModal();
+      renderMenu();
+      showToast('Producto guardado y menú actualizado');
+    }
+
+    function deleteProduct(id) {
+      state.products = state.products.filter(p => p.id !== id);
+      saveState();
+      renderMenu();
+      showToast('Producto eliminado', 'info');
+    }
+
+    // =========================================================================
+    // 4. RENDER RECETAS & BITÁCORA
+    // =========================================================================
+    function renderRecetas() {
+      document.getElementById('recipes-grid').innerHTML = state.recipes.map(r => {
+        const mult = recipeMultipliers[r.id] || 1;
+        const batchCost = getRecipeCost(r) * mult;
+        const unitCost = getRecipeUnitCost(r);
+        let allStockOk = true;
+
+        const ingRows = r.ingredients.map(ing => {
+          const inv = getInvById(ing.invId);
+          const needQty = ing.qty * mult;
+          const needBase = toBaseUnit(needQty, ing.unit);
+          const stockBase = inv ? toBaseUnit(inv.qty, inv.unit) : { qty: 0, unit: needBase.unit };
+          const ok = stockBase.qty >= needBase.qty;
+          if (!ok) allStockOk = false;
+          const cost = inv ? (needBase.qty * (inv.costPerUnit || 0)) : 0;
+          return `
+            <tr class="text-xs">
+              <td class="py-1.5 pr-2 font-medium">${inv ? escapeHtml(inv.name) : 'Insumo eliminado'}</td>
+              <td class="py-1.5 px-2 text-right tabular-nums">${needQty.toLocaleString('es-VE')} ${ing.unit}</td>
+              <td class="py-1.5 px-2 text-right tabular-nums">${fmtUsd(cost)}</td>
+              <td class="py-1.5 pl-2 text-right font-bold ${ok ? 'text-cancha' : 'text-cereza'}">${ok ? '✅ OK' : '⚠ Falta'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 class="font-display font-bold text-lg">${escapeHtml(r.name)}</h3>
+                <p class="text-xs text-cacao-suave">Rinde <strong class="text-cacao">${r.yieldQty * mult} galletas</strong> · Costo/und: <strong class="text-cancha tabular-nums">${fmtUsd(unitCost)}</strong> (${fmtBs(usdToBs(unitCost))})</p>
+              </div>
+              <div class="flex items-center gap-1 bg-crema p-1 rounded-xl border border-cacao/10">
+                ${[1, 2, 3, 4].map(n => `
+                  <button onclick="setRecipeMult('${r.id}', ${n})" class="px-2 py-1 rounded-lg text-xs font-bold ${mult === n ? 'bg-cacao text-crema' : 'text-cacao hover:bg-galleta'}">x${n}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left divide-y divide-cacao/10">
+                <thead>
+                  <tr class="text-[10px] uppercase text-cacao-suave">
+                    <th class="pb-1 pr-2">Ingrediente</th>
+                    <th class="pb-1 px-2 text-right">Cantidad</th>
+                    <th class="pb-1 px-2 text-right">Costo</th>
+                    <th class="pb-1 pl-2 text-right">Stock</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-cacao/5">${ingRows}</tbody>
+              </table>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-cacao/10">
+              <div class="text-xs tabular-nums">
+                <span class="text-cacao-suave">Costo tanda x${mult}:</span>
+                <strong class="text-cacao ml-1">${fmtUsd(batchCost)}</strong>
+                <span class="text-cancha ml-1">(${fmtBs(usdToBs(batchCost))})</span>
+              </div>
+              <button
+                onclick="executeRecipe('${r.id}')"
+                class="text-xs font-bold px-3.5 py-2 rounded-xl transition ${allStockOk ? 'bg-cancha hover:bg-[#245640] text-tiza' : 'bg-cereza/90 hover:bg-cereza text-tiza'}"
+              >
+                ${allStockOk ? '🍳 Registrar receta realizada' : '⚠ Descontar (stock bajo)'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('lab-count-badge').textContent = `${state.labNotes.length} notas`;
+      document.getElementById('lab-notes-list').innerHTML = state.labNotes.slice().reverse().map(n => `
+        <div class="bg-crema rounded-xl p-3 border border-cacao/10 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-cacao">${escapeHtml(n.recipe)}</span>
+              <span class="text-[10px] text-cacao-suave">${escapeHtml(n.date)}</span>
+            </div>
+            <p class="text-[11px] font-semibold text-naranja mt-0.5">${escapeHtml(n.temp)}</p>
+            <p class="text-xs text-cacao mt-1">${escapeHtml(n.note)}</p>
+          </div>
+          <div class="text-right">
+            <button onclick="deleteLabNote('${n.id}')" class="text-[11px] text-cereza hover:underline font-semibold">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setRecipeMult(recId, n) {
+      recipeMultipliers[recId] = n;
+      renderRecetas();
+    }
+
+    function executeRecipe(recId) {
+      const r = state.recipes.find(x => x.id === recId);
+      if (!r) return;
+      const mult = recipeMultipliers[recId] || 1;
+      r.ingredients.forEach(ing => {
+        const inv = getInvById(ing.invId);
+        if (!inv) return;
+        const needBase = toBaseUnit(ing.qty * mult, ing.unit);
+        const invBase = toBaseUnit(inv.qty, inv.unit);
+        const newQty = Math.max(0, invBase.qty - needBase.qty);
+        inv.qty = invBase.unit === 'g' && inv.unit === 'kg' ? newQty / 1000 : newQty;
+        state.inventoryMovements.unshift({
+          id: uid('mov'),
+          date: todayISO(),
+          type: 'out',
+          item: inv.name,
+          qty: needBase.qty,
+          unit: needBase.unit,
+          note: `Receta: ${r.name} (x${mult})`
+        });
+      });
+      state.inventoryMovements = state.inventoryMovements.slice(0, 60);
+      saveState();
+      renderRecetas();
+      showToast(`Stock descontado por ${r.name} (x${mult})`);
+    }
+
+    function openRecipeModal() {
+      const invOpts = state.inventory.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (${i.unit})</option>`).join('');
+      openModal('Nueva Receta', `
+        <form onsubmit="saveRecipe(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Nombre de la receta</label>
+            <input name="name" required placeholder="Ej: Red Velvet" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Rendimiento base (und)</label>
+              <input name="yieldQty" type="number" min="1" value="12" required class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Tandas planeadas/sem.</label>
+              <input name="plannedBatches" type="number" min="0" value="1" required class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div class="border-t border-cacao/10 pt-2">
+            <p class="text-xs font-semibold mb-1.5">Ingrediente principal inicial</p>
+            <div class="grid grid-cols-3 gap-2">
+              <select name="ingId" class="col-span-2 bg-crema border border-cacao/20 rounded-xl px-2 py-2 text-xs">${invOpts}</select>
+              <input name="ingQty" type="number" step="0.1" min="0.1" value="250" required class="bg-crema border border-cacao/20 rounded-xl px-2 py-2 text-xs" />
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-cereza hover:bg-[#B23D2D] text-tiza font-bold py-2.5 rounded-xl">Crear Receta</button>
+        </form>
+      `);
+    }
+
+    function saveRecipe(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const inv = getInvById(fd.get('ingId'));
+      state.recipes.push({
+        id: uid('rec'),
+        name: fd.get('name').trim(),
+        yieldQty: Number(fd.get('yieldQty')) || 12,
+        plannedBatches: Number(fd.get('plannedBatches')) || 1,
+        ingredients: inv ? [{ invId: inv.id, qty: Number(fd.get('ingQty')) || 100, unit: inv.unit }] : []
+      });
+      saveState();
+      closeModal();
+      renderRecetas();
+      showToast('Receta creada correctamente');
+    }
+
+    function openLabNoteModal() {
+      const recOpts = state.recipes.map(r => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.name)}</option>`).join('');
+      openModal('Registrar Nota de Prueba', `
+        <form onsubmit="saveLabNote(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Receta</label>
+            <select name="recipe" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm">${recOpts}</select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Temperatura y tiempo</label>
+            <input name="temp" required placeholder="Ej: 180 °C · 10 min" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Observaciones / ajustes</label>
+            <textarea name="note" rows="3" required placeholder="Textura, sabor, dorado..." class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm"></textarea>
+          </div>
+          <button type="submit" class="w-full bg-cereza hover:bg-[#B23D2D] text-tiza font-bold py-2.5 rounded-xl">Guardar en Bitácora</button>
+        </form>
+      `);
+    }
+
+    function saveLabNote(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.labNotes.push({
+        id: uid('lab'),
+        date: todayISO(),
+        recipe: fd.get('recipe'),
+        temp: fd.get('temp').trim(),
+        note: fd.get('note').trim()
+      });
+      saveState();
+      closeModal();
+      renderRecetas();
+      showToast('Nota añadida a la bitácora');
+    }
+
+    function deleteLabNote(id) {
+      state.labNotes = state.labNotes.filter(x => x.id !== id);
+      saveState();
+      renderRecetas();
+    }
+
+    // =========================================================================
+    // 5. RENDER COMPRAS
+    // =========================================================================
+    function renderCompras() {
+      document.getElementById('compras-plan-bars').innerHTML = state.recipes.map(r => `
+        <div class="bg-crema rounded-xl p-3 border border-cacao/10 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold truncate">${escapeHtml(r.name)}</p>
+            <p class="text-[10px] text-cacao-suave">${(r.plannedBatches || 0) * r.yieldQty} galletas planeadas</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="changePlannedBatch('${r.id}', -1)" class="w-7 h-7 rounded-lg bg-tiza border border-cacao/20 font-bold text-sm hover:bg-galleta">-</button>
+            <span class="w-6 text-center text-xs font-bold tabular-nums">${r.plannedBatches || 0}</span>
+            <button onclick="changePlannedBatch('${r.id}', 1)" class="w-7 h-7 rounded-lg bg-cacao text-crema font-bold text-sm hover:bg-cacao-suave">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Agregar requerimientos por insumo
+      const agg = {};
+      state.recipes.forEach(r => {
+        const b = Number(r.plannedBatches) || 0;
+        if (b <= 0) return;
+        r.ingredients.forEach(ing => {
+          const inv = getInvById(ing.invId);
+          if (!inv) return;
+          const base = toBaseUnit(ing.qty * b, ing.unit);
+          if (!agg[inv.id]) agg[inv.id] = { inv, neededBase: 0, unit: base.unit };
+          agg[inv.id].neededBase += base.qty;
+        });
+      });
+
+      const pendingItems = [];
+      const doneItems = [];
+      let totalEstUsd = 0;
+
+      Object.values(agg).forEach(entry => {
+        const stockBase = toBaseUnit(entry.inv.qty, entry.inv.unit);
+        const shortage = Math.max(0, entry.neededBase - stockBase.qty);
+        const estUsd = shortage * (entry.inv.costPerUnit || 0);
+        const checked = !!state.purchasedChecks[entry.inv.id];
+        if (checked) {
+          doneItems.push({ ...entry, shortage, estUsd });
+        } else if (shortage > 0) {
+          totalEstUsd += estUsd;
+          pendingItems.push({ ...entry, shortage, estUsd });
+        }
+      });
+
+      document.getElementById('compras-total-est').textContent = `Faltante estimado: ${fmtUsd(totalEstUsd)} (${fmtBs(usdToBs(totalEstUsd))})`;
+      document.getElementById('compras-pending-count').textContent = pendingItems.length;
+      document.getElementById('compras-done-count').textContent = doneItems.length;
+
+      document.getElementById('compras-pending-list').innerHTML = pendingItems.length
+        ? pendingItems.map(it => `
+          <div class="bg-crema rounded-xl p-3 border border-cacao/10 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-bold truncate">${escapeHtml(it.inv.name)}</p>
+              <p class="text-[11px] text-cacao-suave tabular-nums">Comprar: <strong class="text-cacao">${Math.ceil(it.shortage).toLocaleString('es-VE')} ${it.unit}</strong> (${formatAltUnit(it.shortage, it.unit)})</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div class="text-right tabular-nums">
+                <p class="text-xs font-bold text-cereza">${fmtUsd(it.estUsd)}</p>
+                <p class="text-[10px] text-cacao-suave">${fmtBs(usdToBs(it.estUsd))}</p>
+              </div>
+              <button onclick="markPurchased('${it.inv.id}', ${Math.ceil(it.shortage)}, '${it.unit}')" class="bg-cancha hover:bg-[#245640] text-tiza text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition">✓ Comprado</button>
+            </div>
+          </div>
+        `).join('')
+        : `<p class="text-xs text-cacao-suave py-4 text-center">🎉 ¡Tienes stock suficiente para todas tus tandas planeadas!</p>`;
+
+      document.getElementById('compras-done-list').innerHTML = doneItems.length
+        ? doneItems.map(it => `
+          <div class="bg-cancha/10 rounded-xl p-3 border border-cancha/25 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-bold text-cancha line-through">${escapeHtml(it.inv.name)}</p>
+              <p class="text-[11px] text-cacao-suave">Sumado automáticamente al inventario</p>
+            </div>
+            <span class="text-xs font-bold text-cancha">✅ Listo</span>
+          </div>
+        `).join('')
+        : `<p class="text-xs text-cacao-suave py-4 text-center">Aún no has marcado insumos como comprados esta semana.</p>`;
+    }
+
+    function changePlannedBatch(recId, delta) {
+      const r = state.recipes.find(x => x.id === recId);
+      if (!r) return;
+      r.plannedBatches = Math.max(0, (r.plannedBatches || 0) + delta);
+      saveState();
+      renderCompras();
+    }
+
+    function markPurchased(invId, qty, unit) {
+      const inv = getInvById(invId);
+      if (!inv) return;
+      const addBase = toBaseUnit(qty, unit);
+      inv.qty = Number(inv.qty) + addBase.qty;
+      state.purchasedChecks[invId] = true;
+      state.inventoryMovements.unshift({
+        id: uid('mov'),
+        date: todayISO(),
+        type: 'in',
+        item: inv.name,
+        qty: addBase.qty,
+        unit: addBase.unit,
+        note: 'Compra semanal registrada'
+      });
+      state.inventoryMovements = state.inventoryMovements.slice(0, 60);
+      saveState();
+      renderCompras();
+      showToast(`${inv.name} sumado al inventario`);
+    }
+
+    function resetWeeklyPurchases() {
+      state.purchasedChecks = {};
+      saveState();
+      renderCompras();
+      showToast('Lista de checks reiniciada', 'info');
+    }
+
+    // =========================================================================
+    // 6. RENDER INVENTARIO
+    // =========================================================================
+    function renderInventario() {
+      document.getElementById('inv-possible-batches').innerHTML = state.recipes.map(r => {
+        const maxB = getMaxBatchesForRecipe(r);
+        return `
+          <div class="bg-crema/10 border border-dorado/40 rounded-xl p-3">
+            <p class="text-xs font-semibold text-galleta truncate">${escapeHtml(r.name)}</p>
+            <p class="font-display text-2xl font-bold text-crema tabular-nums mt-0.5">${maxB} <span class="text-xs font-sans font-normal text-galleta">tandas</span></p>
+            <p class="text-[11px] text-dorado font-semibold tabular-nums">≈ ${maxB * r.yieldQty} galletas</p>
+          </div>
+        `;
+      }).join('');
+
+      const q = normalizeName(document.getElementById('inv-search').value || '');
+      const items = state.inventory.filter(i => !q || normalizeName(i.name).includes(q));
+
+      document.getElementById('inv-table-body').innerHTML = items.map(i => {
+        const low = Number(i.qty) <= Number(i.minQty);
+        return `
+          <tr>
+            <td class="py-2 pr-3 font-semibold">${escapeHtml(i.name)}</td>
+            <td class="py-2 px-2 text-right font-bold">${Number(i.qty).toLocaleString('es-VE')} ${i.unit}</td>
+            <td class="py-2 px-2 text-right text-xs text-cacao-suave">${formatAltUnit(i.qty, i.unit)}</td>
+            <td class="py-2 px-2 text-right text-xs">${fmtUsd(i.costPerUnit)}/${i.unit}</td>
+            <td class="py-2 px-2 text-center">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${low ? 'bg-cereza/15 text-cereza' : 'bg-cancha/15 text-cancha'}">${low ? 'Bajo' : 'OK'}</span>
+            </td>
+            <td class="py-2 pl-2 text-right">
+              <button onclick="openInventoryModal('${i.id}')" class="text-xs font-semibold text-cacao-suave hover:text-cacao px-2 py-1 rounded-lg bg-crema">Editar</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('inv-movements-list').innerHTML = state.inventoryMovements.map(mv => `
+        <div class="bg-crema rounded-xl p-2.5 border border-cacao/10 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <p class="font-bold truncate">${escapeHtml(mv.item)}</p>
+            <p class="text-[10px] text-cacao-suave truncate">${escapeHtml(mv.date)} · ${escapeHtml(mv.note)}</p>
+          </div>
+          <span class="font-bold tabular-nums shrink-0 ${mv.type === 'in' ? 'text-cancha' : 'text-cereza'}">${mv.type === 'in' ? '+' : '-'}${Number(mv.qty).toLocaleString('es-VE')} ${mv.unit}</span>
+        </div>
+      `).join('');
+    }
+
+    function openInventoryModal(invId = null) {
+      const it = invId ? getInvById(invId) : null;
+      openModal(it ? 'Editar Insumo' : 'Agregar Insumo', `
+        <form onsubmit="saveInventoryItem(event, '${it ? it.id : ''}')" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Nombre del insumo</label>
+            <input name="name" required value="${it ? escapeHtml(it.name) : ''}" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Stock</label>
+              <input name="qty" type="number" step="0.01" min="0" required value="${it ? it.qty : 0}" class="w-full bg-crema border border-cacao/20 rounded-xl px-2 py-2 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Unidad</label>
+              <select name="unit" class="w-full bg-crema border border-cacao/20 rounded-xl px-2 py-2 text-sm">
+                <option value="g" ${it && it.unit === 'g' ? 'selected' : ''}>g</option>
+                <option value="kg" ${it && it.unit === 'kg' ? 'selected' : ''}>kg</option>
+                <option value="ml" ${it && it.unit === 'ml' ? 'selected' : ''}>ml</option>
+                <option value="l" ${it && it.unit === 'l' ? 'selected' : ''}>l</option>
+                <option value="und" ${it && it.unit === 'und' ? 'selected' : ''}>und</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Mínimo</label>
+              <input name="minQty" type="number" step="0.01" min="0" required value="${it ? it.minQty : 500}" class="w-full bg-crema border border-cacao/20 rounded-xl px-2 py-2 text-sm tabular-nums" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Costo por unidad base (USD)</label>
+            <input name="costPerUnit" type="number" step="0.0001" min="0" required value="${it ? it.costPerUnit : 0.002}" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </div>
+          <button type="submit" class="w-full bg-cereza hover:bg-[#B23D2D] text-tiza font-bold py-2.5 rounded-xl">Guardar Insumo</button>
+        </form>
+      `);
+    }
+
+    function saveInventoryItem(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const base = toBaseUnit(Number(fd.get('qty')), fd.get('unit'));
+      const minBase = toBaseUnit(Number(fd.get('minQty')), fd.get('unit'));
+      const data = {
+        id: id || uid('inv'),
+        name: fd.get('name').trim(),
+        qty: base.qty,
+        unit: base.unit,
+        minQty: minBase.qty,
+        costPerUnit: Number(fd.get('costPerUnit')) || 0
+      };
+      if (id) {
+        const idx = state.inventory.findIndex(x => x.id === id);
+        if (idx >= 0) state.inventory[idx] = data;
+      } else {
+        state.inventory.push(data);
+      }
+      saveState();
+      closeModal();
+      renderInventario();
+      showToast('Inventario actualizado');
+    }
+
+    // =========================================================================
+    // 7. RENDER PRODUCCIÓN
+    // =========================================================================
+    function renderProduccion() {
+      const cfg = state.productionConfig;
+      const trayCap = Math.max(1, Number(cfg.trayCap) || 12);
+      const packSize = Math.max(1, Number(cfg.packSize) || 4);
+      const extraQty = Math.max(0, Number(cfg.extraQty) || 0);
+
+      document.getElementById('prod-tray-cap').value = trayCap;
+      document.getElementById('prod-pack-size').value = packSize;
+      document.getElementById('prod-extra-qty').value = extraQty;
+
+      // Agrupar unidades desde pedidos activos
+      const byFlavor = {};
+      let totalUnits = 0;
+      state.orders.forEach(o => {
+        const prod = state.products.find(p => p.id === o.productId);
+        const units = (Number(o.qty) || 0) * (prod ? (Number(prod.unitsUsed) || 1) : 1);
+        const label = o.productName || (prod ? prod.name : 'Surtido');
+        byFlavor[label] = (byFlavor[label] || 0) + units;
+        totalUnits += units;
+      });
+
+      const totalWithExtra = totalUnits + extraQty;
+      const trays = Math.ceil(totalWithExtra / trayCap);
+      const packs = Math.floor(totalWithExtra / packSize);
+      const loose = totalWithExtra % packSize;
+      const fullBatches = Math.ceil(totalWithExtra / 12);
+      const leftoverTraySpace = (trays * trayCap) - totalWithExtra;
+
+      document.getElementById('prod-kpis').innerHTML = [
+        { label: 'Bandejas Necesarias', val: trays, sub: `${trayCap} galletas/bandeja`, border: 'border-cereza' },
+        { label: 'Paquetes Completos', val: packs, sub: `${packSize} galletas/paquete`, border: 'border-cancha' },
+        { label: 'Unidades Sueltas', val: loose, sub: `De ${totalWithExtra} totales`, border: 'border-dorado' },
+        { label: 'Tandas Completas', val: fullBatches, sub: `Base 12 und/tanda`, border: 'border-naranja' }
+      ].map(k => `
+        <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 border-t-4 ${k.border}">
+          <p class="text-[11px] font-semibold uppercase text-cacao-suave">${k.label}</p>
+          <p class="font-display text-3xl font-bold text-cacao mt-1 tabular-nums">${k.val}</p>
+          <p class="text-[11px] text-cacao-suave mt-1">${k.sub}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('prod-calc-result').innerHTML = `
+        <div class="flex justify-between"><span>Pedidos activos:</span><strong class="tabular-nums">${totalUnits} und</strong></div>
+        <div class="flex justify-between"><span>Extra planificado:</span><strong class="tabular-nums">${extraQty} und</strong></div>
+        <div class="flex justify-between"><span>Espacio libre última bandeja:</span><strong class="tabular-nums text-cancha">${leftoverTraySpace} und</strong></div>
+      `;
+
+      document.getElementById('prod-breakdown-body').innerHTML = Object.entries(byFlavor).map(([name, u]) => `
+        <tr>
+          <td class="py-2 pr-3 font-semibold">${escapeHtml(name)}</td>
+          <td class="py-2 px-2 text-right font-bold">${u}</td>
+          <td class="py-2 px-2 text-right">${Math.ceil(u / trayCap)}</td>
+          <td class="py-2 px-2 text-right">${Math.floor(u / packSize)}</td>
+          <td class="py-2 pl-2 text-right">${u % packSize}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="5" class="py-5 text-center text-cacao-suave">Sin pedidos activos.</td></tr>`;
+
+      document.getElementById('prod-logs-list').innerHTML = state.bakingLogs.slice().reverse().map(l => `
+        <div class="bg-crema rounded-xl p-3 border border-cacao/10 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <p class="font-bold">${escapeHtml(l.detail)}</p>
+            <p class="text-[10px] text-cacao-suave">${escapeHtml(l.date)}</p>
+          </div>
+          <span class="bg-cancha/15 text-cancha font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(l.status)}</span>
+        </div>
+      `).join('');
+    }
+
+    function logBakingSession() {
+      const totalUnits = state.orders.reduce((s, o) => {
+        const prod = state.products.find(p => p.id === o.productId);
+        return s + (Number(o.qty) || 0) * (prod ? (Number(prod.unitsUsed) || 1) : 1);
+      }, 0) + (Number(state.productionConfig.extraQty) || 0);
+      const trays = Math.ceil(totalUnits / (Number(state.productionConfig.trayCap) || 12));
+      state.bakingLogs.push({
+        id: uid('bake'),
+        date: todayISO(),
+        detail: `Horneado registrado: ${trays} bandejas (${totalUnits} galletas)`,
+        status: 'Completado'
+      });
+      saveState();
+      renderProduccion();
+      showToast('Sesión de horneado registrada');
+    }
+
+    // =========================================================================
+    // 8. RENDER PAGOS & WHATSAPP PARSER
+    // =========================================================================
+    function setPaymentsSubtab(sub) {
+      paymentsSubtab = sub;
+      document.getElementById('subtab-pending').className = sub === 'pending'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cacao text-crema transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-cacao hover:bg-galleta transition';
+      document.getElementById('subtab-paid').className = sub === 'paid'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cancha text-tiza transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-cacao hover:bg-galleta transition';
+      renderPagos();
+    }
+
+    function renderPagos() {
+      const q = normalizeName(document.getElementById('pagos-search').value || '');
+      const filtered = state.orders.filter(o => {
+        const total = (Number(o.qty) || 0) * (Number(o.unitPriceUsd) || 0);
+        const isPaid = Number(o.paidUsd) >= total - 0.01;
+        if (paymentsSubtab === 'pending' && isPaid) return false;
+        if (paymentsSubtab === 'paid' && !isPaid) return false;
+        if (q && !normalizeName(o.customer + ' ' + o.productName).includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('pagos-orders-list').innerHTML = filtered.length
+        ? filtered.map(o => {
+          const total = (Number(o.qty) || 0) * (Number(o.unitPriceUsd) || 0);
+          const paid = Math.min(total, Number(o.paidUsd) || 0);
+          const bal = Math.max(0, total - paid);
+          const isPaid = bal <= 0.01;
+          return `
+            <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h4 class="font-display font-bold text-base truncate">${escapeHtml(o.customer)}</h4>
+                  <p class="text-xs text-cacao-suave">${escapeHtml(o.qty)}× ${escapeHtml(o.productName)}</p>
+                  ${o.phone ? `<p class="text-[11px] text-cacao-suave">📱 ${escapeHtml(o.phone)}</p>` : ''}
+                </div>
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${isPaid ? 'bg-cancha/15 text-cancha' : 'bg-cereza/15 text-cereza'}">
+                  ${isPaid ? '✅ Pagado' : `Resta ${fmtUsd(bal)}`}
+                </span>
+              </div>
+              <div class="bg-crema rounded-xl px-3 py-2 flex items-center justify-between text-xs tabular-nums">
+                <span>Total: <strong>${fmtUsd(total)}</strong> (${fmtBs(usdToBs(total))})</span>
+                <span>Abonado: <strong class="text-cancha">${fmtUsd(paid)}</strong></span>
+              </div>
+              ${o.note ? `<p class="text-[11px] text-cacao-suave italic">“${escapeHtml(o.note)}”</p>` : ''}
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                ${!isPaid ? `
+                  <button onclick="markOrderPaid('${o.id}')" class="bg-cancha hover:bg-[#245640] text-tiza text-[11px] font-bold px-2.5 py-1.5 rounded-lg">✓ Marcar Pagado</button>
+                  <button onclick="openAbonoModal('${o.id}')" class="bg-dorado/40 hover:bg-dorado/70 text-cacao text-[11px] font-bold px-2.5 py-1.5 rounded-lg">+ Abono</button>
+                ` : ''}
+                <button onclick="openOrderModal('${o.id}')" class="bg-crema hover:bg-galleta text-cacao text-[11px] font-semibold px-2.5 py-1.5 rounded-lg">Editar</button>
+                <button onclick="deleteOrder('${o.id}')" class="ml-auto text-cereza text-[11px] font-semibold hover:underline">Eliminar</button>
+              </div>
+            </div>
+          `;
+        }).join('')
+        : `<div class="md:col-span-2 bg-tiza rounded-2xl p-8 text-center text-sm text-cacao-suave border border-cacao/10">No hay pedidos en esta vista.</div>`;
+    }
+
+    function openOrderModal(orderId = null) {
+      const o = orderId ? state.orders.find(x => x.id === orderId) : null;
+      const prodOpts = state.products.map(p =>
+        `<option value="${p.id}" ${o && o.productId === p.id ? 'selected' : ''}>${escapeHtml(p.name)} — ${fmtUsd(p.priceUsd)}</option>`
+      ).join('');
+      openModal(o ? 'Editar Pedido' : 'Nuevo Pedido', `
+        <form onsubmit="saveOrder(event, '${o ? o.id : ''}')" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Cliente</label>
+              <input name="customer" required value="${o ? escapeHtml(o.customer) : ''}" placeholder="Nombre y apellido" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Teléfono</label>
+              <input name="phone" value="${o ? escapeHtml(o.phone || '') : ''}" placeholder="0424-0000000" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Producto</label>
+            <select name="productId" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm">${prodOpts}</select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Cantidad</label>
+              <input name="qty" type="number" min="1" required value="${o ? o.qty : 1}" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Abonado ($)</label>
+              <input name="paidUsd" type="number" min="0" step="0.01" value="${o ? o.paidUsd : 0}" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm tabular-nums" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Nota / entrega</label>
+            <input name="note" value="${o ? escapeHtml(o.note || '') : ''}" placeholder="Ej: Entrega sábado, Pago Móvil..." class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <button type="submit" class="w-full bg-cereza hover:bg-[#B23D2D] text-tiza font-bold py-2.5 rounded-xl">Guardar Pedido</button>
+        </form>
+      `);
+    }
+
+    function saveOrder(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const prod = state.products.find(p => p.id === fd.get('productId'));
+      const data = {
+        id: id || uid('ord'),
+        customer: fd.get('customer').trim(),
+        phone: fd.get('phone').trim(),
+        productId: prod ? prod.id : '',
+        productName: prod ? prod.name : 'Producto',
+        qty: Number(fd.get('qty')) || 1,
+        unitPriceUsd: prod ? prod.priceUsd : 1.5,
+        paidUsd: Number(fd.get('paidUsd')) || 0,
+        date: todayISO(),
+        note: fd.get('note').trim()
+      };
+      if (id) {
+        const idx = state.orders.findIndex(x => x.id === id);
+        if (idx >= 0) state.orders[idx] = data;
+      } else {
+        state.orders.unshift(data);
+      }
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Pedido guardado correctamente');
+    }
+
+    function markOrderPaid(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      o.paidUsd = o.qty * o.unitPriceUsd;
+      saveState();
+      renderAll();
+      showToast(`Pedido de ${o.customer} marcado como pagado`);
+    }
+
+    function openAbonoModal(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      const total = o.qty * o.unitPriceUsd;
+      const bal = Math.max(0, total - o.paidUsd);
+      openModal(`Registrar Abono · ${o.customer}`, `
+        <form onsubmit="addAbono(event, '${o.id}')" class="space-y-3">
+          <p class="text-xs text-cacao-suave">Saldo pendiente: <strong class="text-cereza">${fmtUsd(bal)} (${fmtBs(usdToBs(bal))})</strong></p>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Monto del abono ($)</label>
+            <input name="amount" type="number" step="0.01" min="0.01" max="${bal.toFixed(2)}" value="${bal.toFixed(2)}" required class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </div>
+          <button type="submit" class="w-full bg-cancha hover:bg-[#245640] text-tiza font-bold py-2.5 rounded-xl">Registrar Abono</button>
+        </form>
+      `);
+    }
+
+    function addAbono(e, id) {
+      e.preventDefault();
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      const amt = Number(new FormData(e.target).get('amount')) || 0;
+      o.paidUsd = Math.min(o.qty * o.unitPriceUsd, (Number(o.paidUsd) || 0) + amt);
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`Abono de ${fmtUsd(amt)} registrado`);
+    }
+
+    function deleteOrder(id) {
+      state.orders = state.orders.filter(o => o.id !== id);
+      saveState();
+      renderAll();
+      showToast('Pedido eliminado', 'info');
+    }
+
+    function openWaOrderModal() {
+      openModal('Importar Pedido desde WhatsApp', `
+        <form onsubmit="importWaOrder(event)" class="space-y-3">
+          <p class="text-xs text-cacao-suave">Pega el mensaje del cliente. Detectaremos nombre, cantidad y producto automáticamente.</p>
+          <textarea name="raw" rows="5" required placeholder="Ej:\nCliente: Sofía Pérez\n2 Caja Mookies x4 Mixta\nTeléfono: 0424-1234567" class="w-full bg-crema border border-cacao/20 rounded-xl p-3 text-xs font-mono"></textarea>
+          <button type="submit" class="w-full bg-cancha hover:bg-[#245640] text-tiza font-bold py-2.5 rounded-xl">Importar Pedido</button>
+        </form>
+      `);
+    }
+
+    function importWaOrder(e) {
+      e.preventDefault();
+      const raw = new FormData(e.target).get('raw').trim();
+      const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const nameMatch = raw.match(/(?:cliente|nombre)\s*:\s*(.+)/i);
+      const phoneMatch = raw.match(/(04\d{2}[-\s]?\d{7})/);
+      const qtyMatch = raw.match(/(\d+)\s*[x×]?\s+/i);
+
+      const customer = nameMatch ? nameMatch[1].trim() : (lines[0] || 'Cliente WhatsApp');
+      const phone = phoneMatch ? phoneMatch[1] : '';
+      const qty = qtyMatch ? Math.max(1, parseInt(qtyMatch[1], 10)) : 1;
+
+      const normRaw = normalizeName(raw);
+      const matchedProd = state.products.find(p => normRaw.includes(normalizeName(p.name.replace('Mookie ', '')))) || state.products[0];
+
+      state.orders.unshift({
+        id: uid('ord'),
+        customer,
+        phone,
+        productId: matchedProd.id,
+        productName: matchedProd.name,
+        qty,
+        unitPriceUsd: matchedProd.priceUsd,
+        paidUsd: 0,
+        date: todayISO(),
+        note: 'Importado desde WhatsApp'
+      });
+      saveState();
+      closeModal();
+      switchTab('pagos');
+      setPaymentsSubtab('pending');
+      showToast(`Pedido de ${customer} importado`);
+    }
+
+    function startNewWeek() {
+      snapshotCurrentWeek();
+      const numMatch = state.weekLabel.match(/Semana\s+(\d+)/i);
+      const nextNum = numMatch ? parseInt(numMatch[1], 10) + 1 : 1;
+      state.weekLabel = `Semana ${nextNum} · ${todayISO()}`;
+      state.orders = [];
+      state.purchasedChecks = {};
+      saveState();
+      renderAll();
+      showToast(`Iniciada ${state.weekLabel}`);
+    }
+
+
+    // =========================================================================
+    // 10. RENDER OBJETIVOS (CRUD con escape seguro)
+    // =========================================================================
+    function renderObjetivos() {
+      const prioColors = {
+        Alta: 'bg-cereza/15 text-cereza',
+        Media: 'bg-dorado/40 text-cacao',
+        Baja: 'bg-cancha/15 text-cancha'
+      };
+      document.getElementById('objetivos-list').innerHTML = state.objectives.length
+        ? state.objectives.map(obj => `
+          <div class="bg-tiza rounded-2xl p-4 shadow-card border border-cacao/10 flex flex-col justify-between gap-3 ${obj.done ? 'opacity-75' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <input type="checkbox" ${obj.done ? 'checked' : ''} onchange="toggleObjective('${obj.id}')" class="mt-1 w-4 h-4 accent-[#2D6A4F] cursor-pointer" />
+                <div class="min-w-0">
+                  <h4 class="font-display font-bold text-base ${obj.done ? 'line-through text-cacao-suave' : 'text-cacao'}">${escapeHtml(obj.title)}</h4>
+                  <p class="text-[11px] text-cacao-suave">${escapeHtml(obj.area)} · Meta: ${escapeHtml(obj.targetDate)}</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${prioColors[obj.priority] || prioColors.Media}">${escapeHtml(obj.priority)}</span>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-cacao/10 text-xs">
+              <button onclick="openObjectiveModal('${obj.id}')" class="px-2.5 py-1 rounded-lg bg-crema hover:bg-galleta font-semibold">Editar</button>
+              <button onclick="deleteObjective('${obj.id}')" class="px-2.5 py-1 rounded-lg text-cereza hover:bg-cereza/10 font-semibold">Eliminar</button>
+            </div>
+          </div>
+        `).join('')
+        : `<div class="md:col-span-2 bg-tiza rounded-2xl p-8 text-center text-sm text-cacao-suave border border-cacao/10">Sin objetivos registrados aún.</div>`;
+    }
+
+    function openObjectiveModal(id = null) {
+      const obj = id ? state.objectives.find(x => x.id === id) : null;
+      openModal(obj ? 'Editar Objetivo' : 'Nuevo Objetivo', `
+        <form onsubmit="saveObjective(event, '${obj ? obj.id : ''}')" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Objetivo / Meta</label>
+            <input name="title" required value="${obj ? escapeHtml(obj.title) : ''}" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Área</label>
+              <input name="area" required value="${obj ? escapeHtml(obj.area) : 'Ventas'}" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Prioridad</label>
+              <select name="priority" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm">
+                <option value="Alta" ${obj && obj.priority === 'Alta' ? 'selected' : ''}>Alta</option>
+                <option value="Media" ${obj && obj.priority === 'Media' ? 'selected' : ''}>Media</option>
+                <option value="Baja" ${obj && obj.priority === 'Baja' ? 'selected' : ''}>Baja</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Fecha objetivo</label>
+            <input name="targetDate" type="date" required value="${obj ? obj.targetDate : todayISO()}" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <button type="submit" class="w-full bg-cereza hover:bg-[#B23D2D] text-tiza font-bold py-2.5 rounded-xl">Guardar Objetivo</button>
+        </form>
+      `);
+    }
+
+    function saveObjective(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = {
+        id: id || uid('obj'),
+        title: fd.get('title').trim(),
+        area: fd.get('area').trim(),
+        priority: fd.get('priority'),
+        targetDate: fd.get('targetDate'),
+        done: id ? (state.objectives.find(x => x.id === id)?.done || false) : false
+      };
+      if (id) {
+        const idx = state.objectives.findIndex(x => x.id === id);
+        if (idx >= 0) state.objectives[idx] = data;
+      } else {
+        state.objectives.unshift(data);
+      }
+      saveState();
+      closeModal();
+      renderObjetivos();
+      showToast('Objetivo guardado');
+    }
+
+    function toggleObjective(id) {
+      const obj = state.objectives.find(x => x.id === id);
+      if (!obj) return;
+      obj.done = !obj.done;
+      saveState();
+      renderObjetivos();
+    }
+
+    function deleteObjective(id) {
+      state.objectives = state.objectives.filter(x => x.id !== id);
+      saveState();
+      renderObjetivos();
+      showToast('Objetivo eliminado', 'info');
+    }
+
+
+
+    // =========================================================================
+    // SYNC / RESPALDO (Google Sheets Apps Script + JSON)
+    // =========================================================================
+    function openSyncModal() {
+      const gasUrl = safeGetStorage(GAS_URL_KEY) || '';
+      openModal('☁️ Sincronización & Respaldo', `
+        <div class="space-y-4">
+          <div class="bg-crema rounded-xl p-3 border border-cacao/10 text-xs space-y-1">
+            <p class="font-bold">Estado local: <span class="text-cancha">Guardado automáticamente</span></p>
+            <p class="text-cacao-suave">Última sync en la nube: ${state.lastSyncAt ? escapeHtml(state.lastSyncAt) : 'Ninguna todavía'}</p>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold">URL de Web App (Google Apps Script)</label>
+            <input id="gas-url-input" type="url" value="${escapeHtml(gasUrl)}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-crema border border-cacao/20 rounded-xl px-3 py-2 text-xs" />
+            <button onclick="saveGasUrl()" class="w-full bg-cacao hover:bg-cacao-suave text-crema text-xs font-bold py-2 rounded-xl">Guardar URL</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="syncPushCloud()" class="bg-cancha hover:bg-[#245640] text-tiza text-xs font-bold py-2.5 rounded-xl">⬆️ Subir a la Nube</button>
+            <button onclick="syncPullCloud()" class="bg-dorado/80 hover:bg-dorado text-cacao text-xs font-bold py-2.5 rounded-xl">⬇️ Traer de la Nube</button>
+          </div>
+          <div class="border-t border-cacao/15 pt-3 grid grid-cols-2 gap-2">
+            <button onclick="exportJsonBackup()" class="bg-crema hover:bg-galleta border border-cacao/20 text-cacao text-xs font-bold py-2 rounded-xl">💾 Exportar JSON</button>
+            <label class="bg-crema hover:bg-galleta border border-cacao/20 text-cacao text-xs font-bold py-2 rounded-xl text-center cursor-pointer">
+              📂 Importar JSON
+              <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveGasUrl() {
+      const val = document.getElementById('gas-url-input').value.trim();
+      safeSetStorage(GAS_URL_KEY, val);
+      updateSyncDot();
+      showToast(val ? 'URL de Google Apps Script guardada' : 'URL eliminada', 'info');
+    }
+
+    async function syncPushCloud() {
+      const url = safeGetStorage(GAS_URL_KEY);
+      if (!url) return showToast('Primero guarda la URL de Apps Script', 'warn');
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'backup', app: 'MOOKIES', data: state })
+        });
+        state.lastSyncAt = new Date().toLocaleString('es-VE');
+        saveState();
+        showToast('Respaldo enviado a Google Sheets');
+        openSyncModal();
+      } catch (e) {
+        showToast('No se pudo conectar con Google Sheets', 'warn');
+      }
+    }
+
+    async function syncPullCloud() {
+      const url = safeGetStorage(GAS_URL_KEY);
+      if (!url) return showToast('Primero guarda la URL de Apps Script', 'warn');
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json && json.data) {
+          state = { ...createDefaultState(), ...json.data, lastSyncAt: new Date().toLocaleString('es-VE') };
+          saveState();
+          renderAll();
+          closeModal();
+          showToast('Datos restaurados desde la nube');
+        } else {
+          showToast('La respuesta no contiene datos válidos', 'warn');
+        }
+      } catch (e) {
+        showToast('Error al leer desde la nube', 'warn');
+      }
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mookies-respaldo-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          state = { ...createDefaultState(), ...parsed };
+          saveState();
+          renderAll();
+          closeModal();
+          showToast('Respaldo JSON importado');
+        } catch (e) {
+          showToast('Archivo JSON inválido', 'warn');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS E INICIALIZACIÓN
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('global-bcv-input').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      if (!isNaN(v) && v > 0) {
+        state.bcvRate = v;
+        const sim = document.getElementById('proj-sim-bcv');
+        if (sim) sim.value = v;
+        saveState();
+        renderCurrentTab();
+      }
+    });
+
+    document.getElementById('btn-new-order-header').addEventListener('click', () => openOrderModal());
+    document.getElementById('btn-sync-modal').addEventListener('click', () => openSyncModal());
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Inputs dinámicos de proyección, inventario, producción y pagos
+    document.getElementById('proj-sim-bcv').addEventListener('input', () => renderProyeccion());
+    document.getElementById('proj-meta-venta').addEventListener('input', (e) => {
+      state.metaWeeklySalesUsd = Math.max(0, Number(e.target.value) || 0);
+      saveState();
+      renderProyeccion();
+    });
+    document.getElementById('proj-meta-margen').addEventListener('input', (e) => {
+      state.metaMarginPct = Math.max(1, Math.min(95, Number(e.target.value) || 40));
+      saveState();
+      renderProyeccion();
+    });
+    document.getElementById('inv-search').addEventListener('input', () => renderInventario());
+    document.getElementById('pagos-search').addEventListener('input', () => renderPagos());
+
+    ['prod-tray-cap', 'prod-pack-size', 'prod-extra-qty'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        state.productionConfig = {
+          trayCap: Number(document.getElementById('prod-tray-cap').value) || 12,
+          packSize: Number(document.getElementById('prod-pack-size').value) || 4,
+          extraQty: Number(document.getElementById('prod-extra-qty').value) || 0
+        };
+        saveState();
+        renderProduccion();
+      });
+    });
+
+    // Registro de Service Worker para PWA en GitHub Pages
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Arranque inicial
+    renderAll();
+  </script>
+</body>
+</html>
